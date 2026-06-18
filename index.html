@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mouse Tail Circle</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Permanent+Marker&family=Rubik+Moonrocks&display=swap');
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #f5db3f 0%, #d7b91e 25%, #1a2a38 75%, #0f1720 100%);
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='42' height='42' viewBox='0 0 32 32'><text y='26' font-size='24'>🍌</text></svg>") 4 4, auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .hint {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    .minion-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 980px);
+      padding: 20px 24px;
+      border-radius: 28px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+      text-align: center;
+      color: #fff;
+    }
+
+    .minion-banner h1 {
+      margin: 0;
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2.2rem, 4vw, 4.5rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(0,0,0,0.35);
+    }
+
+    .minion-banner p {
+      margin: 12px auto 0;
+      font-family: 'Permanent Marker', cursive;
+      font-size: clamp(1rem, 2vw, 1.6rem);
+      color: #fffb94;
+      text-shadow: 0 0 8px rgba(0,0,0,0.2);
+    }
+
+    .minion-banner .chips {
+      margin-top: 14px;
+      font-family: 'Rubik Moonrocks', cursive;
+      font-size: 1rem;
+      color: #ffe86f;
+      letter-spacing: 0.08em;
+    }
+
+    .minion-banner .chip {
+      display: inline-block;
+      margin: 0 0.4rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .tail,
+    .tail2,
+    .tail3,
+    .tail4,
+    .tail5 {
+      position: fixed;
+      width: 88px;
+      height: 116px;
+      pointer-events: none;
+      will-change: transform;
+      transform: translate(-50%, -50%) translate3d(0, 0, 0);
+      overflow: visible;
+      background-repeat: no-repeat;
+      background-size: contain;
+      background-position: center;
+    }
+
+    .tail {
+      background-image: url("https://clipart-library.com/img/1394009.png");
+    }
+
+    .tail2 {
+      background-image: url("https://clipart-library.com/img1/1486969.png");
+    }
+
+    .tail3 {
+      background-image: url("https://clipart-library.com/img1/1486969.png");
+    }
+
+    .tail4,
+    .tail5 {
+      background-image: url("https://clipart-library.com/img/1394009.png");
+    }
+
+    .tail::before,
+    .tail::after {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <audio id="bananaSound" src="banana-scream.mp3" preload="auto"></audio>
+  <div class="minion-banner">
+    <h1>Minion Mania</h1>
+    <p>Banana Rush activated — follow the minions and stay silly!</p>
+    <div class="chips">
+      <span class="chip">Kevin</span>
+      <span class="chip">Stuart</span>
+      <span class="chip">Bob</span>
+      <span class="chip">Banana</span>
+    </div>
+  </div>
+  <div class="tail" id="tail"></div>
+  <div class="tail2" id="tail2"></div>
+  <div class="tail3" id="tail3"></div>
+  <div class="tail4" id="tail4"></div>
+  <div class="tail5" id="tail5"></div>
+
+  <script>
+    const tail = document.getElementById('tail');
+    const speed = 0.01; // smaller = slower tail
+    const offset = 24; // position the circle just next to the pointer
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+
+    const bananaSound = document.getElementById('bananaSound');
+    const tail2 = document.getElementById('tail2');
+    const tail3 = document.getElementById('tail3');
+    const tail4 = document.getElementById('tail4');
+    const tail5 = document.getElementById('tail5');
+    let idle = true;
+    let idleTimer = null;
+
+    window.addEventListener('mousemove', event => {
+      targetX = event.clientX + offset;
+      targetY = event.clientY + offset;
+
+      if (idle) {
+        idle = false;
+        bananaSound.currentTime = 0;
+        bananaSound.play().catch(() => {});
+      }
+
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        idle = true;
+      }, 120);
+    });
+
+    function updateTail() {
+      currentX += (targetX - currentX) * speed;
+      currentY += (targetY - currentY) * speed;
+
+      tail.style.transform = `translate(-50%, -50%) translate3d(${currentX-915}px, ${currentY-365}px, 0)`;
+      tail2.style.transform = `translate(-50%, -50%) translate3d(${currentX-1005}px, ${currentY-380}px, 0)`;
+      tail3.style.transform = `translate(-50%, -50%) translate3d(${currentX-980}px, ${currentY-315}px, 0)`;
+      tail4.style.transform = `translate(-50%, -50%) translate3d(${currentX-955}px, ${currentY-455}px, 0)`;
+      tail5.style.transform = `translate(-50%, -50%) translate3d(${currentX-1065}px, ${currentY-415}px, 0)`;
+      requestAnimationFrame(updateTail);
+    }
+
+    updateTail();
+  </script>
+</body>
+</html>
